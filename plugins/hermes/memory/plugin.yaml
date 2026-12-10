@@ -1,0 +1,9 @@
+name: matcha
+version: 0.1.0
+description: "matcha — local, daemon-free, evidence-bearing memory layer for coding agents."
+external_dependencies:
+  - name: matcha
+    install: "cargo build --release && make install"
+    check: "~/.matcha/bin/matcha version"
+config_keys:
+  - memory.matcha

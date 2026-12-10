@@ -1,0 +1,14 @@
+/target/
+.fastembed_cache/
+**/*.rs.bak
+
+# Local dev notes (not published).
+/private/
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+__pycache__/
+*.pyc

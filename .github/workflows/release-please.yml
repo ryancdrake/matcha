@@ -1,0 +1,32 @@
+name: release-please
+
+on:
+  push:
+    branches: [main]
+
+# Serialize release-please runs per branch: two runs racing on the same
+# branch can double-create the release branch / release PR. A newer push
+# cancels the older in-progress run instead of queueing behind it.
+concurrency:
+  group: release-please-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: googleapis/release-please-action@v4
+        with:
+          # Fine-grained PAT (Contents + Pull requests, R/W, scoped to this
+          # repo) stored as RELEASE_PLEASE_TOKEN. Repo is private: a
+          # GITHUB_TOKEN-authored release PR would have its CI run held for
+          # manual approval, so the PAT authors the PR as us instead.
+          # NOTE: fine-grained PATs bind to a repo ID — if the repo is ever
+          # deleted/recreated, mint a new token and update this secret.
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+          config-file: .release-please-config.json
+          manifest-file: .release-please-manifest.json

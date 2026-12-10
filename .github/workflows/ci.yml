@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  # Only run CI on pull requests. The release-please merge commit only
+  # changes CHANGELOG.md + the manifest — the code is byte-identical to
+  # what the PR's CI already validated, and the Release workflow does a
+  # real build on the tag. Running the full suite again on push-to-main
+  # would be pure waste.
+  pull_request:
+  # Manual trigger: re-runs CI against the current branch without a new commit.
+  workflow_dispatch:
+
+# One CI run per branch/PR: a newer push cancels the older in-progress run
+# instead of both burning runner minutes on the same ref.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Ubuntu 24.04 is the Linux baseline: pyke's prebuilt ONNX Runtime
+        # (pulled in by ort/fastembed) needs glibc >= 2.38 and libstdc++ 13+
+        # (__isoc23_strtol, _M_replace_cold). 22.04 (glibc 2.35) cannot link
+        # it; 24.04 (glibc 2.39) can. Matches the dist release runners.
+        os: [ubuntu-24.04, macos-15]
+    steps:
+      - uses: actions/checkout@v6
+      # cargo test --locked builds 34 test binaries, each statically linking
+      # ONNX Runtime + tantivy with full DWARF — many GB in target/debug. The
+      # ubuntu-24.04 hosted runner guarantees only ~14 GB free and ships ~20 GB
+      # of unused preinstalled toolchains, so the build exhausts the disk
+      # (rust-lld SIGBUS / "No space left on device" — actions/runner-images
+      # #13367). Reclaim the toolchains this job never uses before building.
+      - name: Free disk space
+        if: matrix.os == 'ubuntu-24.04'
+        run: |
+          # NOTE: /usr/local/lib/node_modules is deliberately NOT removed — the
+          # runner's npm lives there and the plugin-test step needs it. It is
+          # ~200 MB; the toolchains below are ~20 GB.
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc \
+            /usr/local/share/boost /opt/hostedtoolcache/CodeQL \
+            /usr/local/.ghcup /usr/share/swift
+          sudo apt-get clean || true
+          df -h /
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          # Save the cache even when the job fails. The default (false) means a
+          # failing test job never writes its cache back, so a run that fails
+          # after building pays a full cold rebuild on every retry. During the
+          # ubuntu baseline bring-up the test job failed repeatedly; without this
+          # each retry re-downloaded and recompiled the whole dependency tree.
+          cache-on-failure: true
+      # The concurrency/coordination tests shell out to the sqlite3 CLI as the
+      # foreign write-transaction holder. Print its version so a lock-behavior
+      # difference between runner images is visible without a failure.
+      - name: SQLite version (test holder)
+        run: sqlite3 --version || echo "sqlite3 NOT on PATH — holder tests will fail loudly"
+      - name: Build
+        run: cargo build --locked
+      - name: Test
+        # Hermetic suite: temp dbs, no network. ranking_eval and
+        # agent_reembed_unit load the bundled 87 MB model, so this is slow
+        # on purpose — it proves the embedding path end to end.
+        run: cargo test --locked
+      - name: Plugin tests (node)
+        run: |
+          cd plugins/opencode
+          npm install --no-audit --no-fund
+          npm test
+
+  clippy:
+    name: clippy
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo clippy --locked --all-targets -- -D warnings

@@ -1,0 +1,70 @@
+[package]
+name = "matcha"
+version = "0.0.9"
+edition = "2021"
+license = "MIT"
+description = "Local, daemon-free, evidence-bearing memory layer for coding agents"
+repository = "https://github.com/ryancdrake/matcha"
+
+[[bin]]
+name = "matcha"
+path = "src/main.rs"
+
+# Debug/test builds carry line-number tables but not full DWARF. The suite
+# builds 33 test binaries that each statically link ONNX Runtime + tantivy;
+# full DWARF makes every one of them ~500 MB, which exhausts the ubuntu
+# runner's disk and slows linking. `debug = 1` keeps backtraces useful at a
+# fraction of the size. Release/dist still ship stripped.
+[profile.dev]
+debug = 1
+
+[profile.test]
+debug = 1
+
+# Release binaries ship stripped: the 97 MB debug-info payload is dead weight
+# for an end-user binary (and `dist` also strips per-target).
+[profile.release]
+strip = true
+
+# The profile that 'dist' will build with
+[profile.dist]
+inherits = "release"
+lto = "thin"
+
+[dependencies]
+turso = "0.9.0-pre.6"
+tokio = { version = "1", features = ["full"] }
+# Rustls, not native-tls: fastembed's default drags in openssl (via
+# ort's download-binaries TLS), which is a cross-compile dead end (no
+# system OpenSSL for aarch64 targets) and a runtime dep we don't need.
+# rustls keeps the tree pure-Rust for the ONNX/model-download path.
+# (ort statically links ONNX Runtime from pyke's CDN; that's unaffected.)
+fastembed = { version = "7.8.0", default-features = false, features = [
+    "onnx",
+    "ort-download-binaries-rustls-tls",
+    "hf-hub-rustls-tls",
+    "image-models",
+    "onig",
+] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1"
+rand = "0.8"
+
+tree-sitter = "0.27.2"
+tree-sitter-rust = "0.24.2"
+tree-sitter-python = "0.25.0"
+tree-sitter-go = "0.25.0"
+tree-sitter-typescript = "0.23.2"
+tree-sitter-java = "0.23.5"
+tree-sitter-bash = "0.25.1"
+tree-sitter-zig = "1.1.2"
+tree-sitter-swift = "0.7.4"
+tree-sitter-sequel = "0.3.13"
+tree-sitter-jinja = "0.13.1"
+tree-sitter-markdown-updated = "0.1.0"
+sha2 = "0.11.2"
+uuid = { version = "1.29.3", features = ["v7", "rng"] }
+toml = "1.2.3"
+# rustls-backed by default; no openssl in the tree.
+ureq = { version = "3.6.0", default-features = false, features = ["rustls", "gzip", "cookies", "json"] }

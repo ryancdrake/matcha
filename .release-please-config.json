@@ -1,0 +1,13 @@
+{
+  "$schema": "https://raw.githubusercontent.com/release-please-oss/release-please/main/schemas/config.json",
+  "packages": {
+    ".": {
+      "release-type": "rust",
+      "include-component-in-tag": false,
+      "include-v-in-tag": true,
+      "bump-minor-pre-major": true,
+      "changelog-path": "CHANGELOG.md",
+      "pull-request-header": "matcha release"
+    }
+  }
+}

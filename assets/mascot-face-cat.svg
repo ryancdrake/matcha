@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-labelledby="title-f6">
+  <title id="title-f6">Face — cat</title>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="120" cy="207" rx="24" ry="9" fill="#F7F1E3" stroke="#2A3325" stroke-width="7"/>
+    <path d="M42 118 C42 176 76 206 120 206 C164 206 198 176 198 118 Z" fill="#F7F1E3" stroke="#2A3325" stroke-width="7"/>
+    <ellipse cx="120" cy="118" rx="78" ry="16" fill="#F7F1E3" stroke="#2A3325" stroke-width="7"/>
+    <ellipse cx="120" cy="118" rx="69" ry="12" fill="#8CB369"/>
+    <circle cx="96" cy="115" r="5" fill="#BFD88E"/>
+    <circle cx="126" cy="120" r="4" fill="#BFD88E"/>
+    <circle cx="148" cy="114" r="3.5" fill="#BFD88E"/>
+    <path d="M138 116 C144 107 158 106 164 113 C157 122 143 123 138 116 Z" fill="#6E9448" stroke="#2A3325" stroke-width="4"/>
+    <path d="M142 114 L160 111" stroke="#2A3325" stroke-width="3"/>
+    <circle cx="98" cy="158" r="5.5" fill="#2A3325"/>
+    <circle cx="142" cy="158" r="5.5" fill="#2A3325"/>
+    <path d="M109 165 Q114.5 172 120 165 Q125.5 172 131 165" stroke="#2A3325" stroke-width="6"/>
+    <ellipse cx="84" cy="167" rx="8" ry="5" fill="#F0A8A0"/>
+    <ellipse cx="156" cy="167" rx="8" ry="5" fill="#F0A8A0"/>
+  </g>
+</svg>

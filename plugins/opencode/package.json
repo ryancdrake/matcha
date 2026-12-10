@@ -1,0 +1,14 @@
+{
+  "name": "matcha-opencode",
+  "version": "0.1.0",
+  "description": "matcha — local, daemon-free, evidence-bearing memory layer for OpenCode",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./server": "./index.js"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}
