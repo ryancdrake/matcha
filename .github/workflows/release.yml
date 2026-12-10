@@ -220,10 +220,9 @@ jobs:
     # Only run if we're "publishing", and only if plan, local and global didn't fail (skipped is fine)
     if: ${{ always() && needs.plan.result == 'success' && needs.plan.outputs.publishing == 'true' && (needs.build-global-artifacts.result == 'skipped' || needs.build-global-artifacts.result == 'success') && (needs.build-local-artifacts.result == 'skipped' || needs.build-local-artifacts.result == 'success') }}
     env:
-      # MANUAL EDIT — re-apply after any `dist generate` (which reverts it;
-      # nothing in CI runs the generator, so this only drifts on local runs).
+      # MANUAL EDIT (guarded by allow-dirty = ["ci"] in dist-workspace.toml):
       # release-please creates the GitHub Release with the fine-grained PAT,
-      # and GitHub rejects cross-identity edits: `gh release edit` with
+      # and GitHub rejects cross-identity edits — `gh release edit` with
       # GITHUB_TOKEN fails "403: Resource not accessible by integration"
       # (v0.1.0, run 47937851980). The host job must run as the identity
       # that owns the release. Only host talks to the release; plan, build,

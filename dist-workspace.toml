@@ -21,6 +21,14 @@ targets = ["aarch64-apple-darwin", "aarch64-unknown-linux-gnu", "x86_64-unknown-
 # its release PR is merged. dist only uploads the built artifacts onto that
 # release; it never creates the release itself.
 create-release = false
+# release-please creates the release with the fine-grained PAT, but dist's
+# generated host job hardcodes `gh release edit` with GITHUB_TOKEN — and
+# GitHub rejects cross-identity edits (403, seen on v0.1.0 run 47937851980).
+# dist has no config option for a custom host token, and its drift guard
+# rejects hand-edits to release.yml. allow-dirty = ["ci"] is the documented
+# escape hatch: dist stops checking/regenerating the CI file, and the host
+# job's GH_TOKEN is hand-edited to use the same PAT that owns the release.
+allow-dirty = ["ci"]
 # Plan-only on PRs: no artifact builds until a tag exists.
 pr-run-mode = "plan"
 
