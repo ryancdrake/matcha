@@ -133,3 +133,38 @@ fn hash_gate_identical_content_identical_hash() {
     let h3 = hash_content(b"other content").unwrap();
     assert_ne!(h1, h3);
 }
+
+#[test]
+fn markdown_setext_frontmatter_and_crlf() {
+    // YAML frontmatter between `---` fences is a multi-line setext heading to
+    // the tree-sitter markdown grammar (the closing `---` underlines it); the
+    // pure-Rust parser must preserve that exact chunk.
+    let src = "---\nname: demo\ndescription: >\n  line one\n  line two\n---\n\n# Real\n\nbody\n";
+    let chunks = parse_markdown("skill.md", src.as_bytes()).unwrap();
+    assert_eq!(chunks.len(), 2, "{chunks:?}");
+    assert_eq!(chunks[0].name, "name: demo\ndescription: >\n  line one\n  line two");
+    assert_eq!(chunks[0].start_line, 2);
+    assert_eq!(chunks[1].name, "Real");
+    assert_eq!(chunks[1].doc, "body");
+
+    let crlf = parse_markdown("doc.md", b"# T\r\nbody\r\n## S\r\n").unwrap();
+    assert_eq!(chunk_names(&crlf), vec!["T".to_string(), "S".to_string()]);
+    assert_eq!(crlf[0].doc, "body");
+}
+
+#[test]
+fn markdown_ignores_fenced_and_indented_code_and_html() {
+    let src = "```\n# not a heading\n```\n    # indented code\n<div>\n# html block\n</div>\n\n# real\n";
+    let chunks = parse_markdown("doc.md", src.as_bytes()).unwrap();
+    assert_eq!(chunk_names(&chunks), vec!["real".to_string()]);
+}
+
+#[test]
+fn markdown_malformed_table_does_not_abort() {
+    // Minimized from engram/docs/math_notes/WAVE5B_POSTG_H2_REDTEAM_FOLLOWUP.md,
+    // the file that made tree-sitter-markdown-updated's C++ external scanner
+    // throw an `int` across the C/Rust FFI boundary (std::terminate / SIGABRT).
+    let src = "g|||\n-|-|-\n|orrections** | **PARTIAL** | Fixed and verified: ` with correct lowering sign and values (context_q `0.001061`/held `0.05167`; product `0.008527`/`0.04628`; role_table `-0.000362`/`-0.001197`; coincidence `-0.000351`/`-0.006309`; order `7.51e-6`); added `context_mean .0243` and `product_skip_gain .00154` gradients (match `l2_mean`); qualified boundary-error coherence vs H1b parameter-gradient FD; G/H \"ID train only\" plus OOD-train negative values; A dim-87 hidden-ref caveat; rank threshold `1e-3*max(1,||/";
+    let chunks = parse_markdown("doc.md", src.as_bytes()).unwrap();
+    assert!(chunks.is_empty(), "a table-only doc has no heading chunks: {chunks:?}");
+}
