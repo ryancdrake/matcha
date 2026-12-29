@@ -14,11 +14,11 @@ identity); a repo with a `.matcha/` dir uses an in-project db instead.
 ## Code navigation: prefer `where` over grep
 
 When you need to find code, use `matcha where` — not grep. It queries the
-tree-sitter index (functions, types, methods, markdown sections across 10
-languages) and returns `file:line` for the definition, merging exact-name
-matches with a semantic query. Going straight to the symbol keeps grep's
-partial matches out of your context; you read the real code, not a spray of
-lines.
+index (tree-sitter for functions, types, and methods across 10 languages;
+a pure-Rust heading walker for markdown sections) and returns `file:line` for
+the definition, merging exact-name matches with a semantic query. Going
+straight to the symbol keeps grep's partial matches out of your context; you
+read the real code, not a spray of lines.
 
 ```bash
 matcha where "parse_config"            # exact symbol name

@@ -16,9 +16,10 @@
   <a href="skills/matcha/SKILL.md">Agent skill</a>
 </p>
 
-- **Deterministic code navigation.** A tree-sitter index (10 languages +
-  markdown) parses the project into semantic chunks — functions, types,
-  methods, sections — each with its signature and doc comment. `matcha where`
+- **Deterministic code navigation.** A tree-sitter index (10 languages) plus a
+  pure-Rust Markdown heading walker parses the project into semantic chunks —
+  functions, types, methods, sections — each with its signature and doc
+  comment. `matcha where`
   merges vector hits with exact-name hits and returns `file:line`, so an agent
   finds the symbol, goes there, and reads the real code — instead of grepping
   for strings and reading back partial matches.
@@ -72,7 +73,7 @@ flowchart TB
         store[store layer<br/>entries · memories · findings<br/>tasks · skills · chunks]
         side[(row_vecs sidecar<br/>per-provider vectors)]
         emb[embedding segment<br/>bundled · http · none]
-        ts[tree-sitter index<br/>10 languages + markdown]
+        ts[code + markdown index<br/>tree-sitter 10 lang · md walker]
     end
 
     db[(~/.matcha/matcha.db<br/>or <repo>/.matcha/memory.db<br/>turso, WAL, F8_BLOB)]
@@ -134,13 +135,14 @@ sequenceDiagram
     M->>D: store entry (content-hash dedup) + sidecar record
 ```
 
-### Code navigation: the tree-sitter index
+### Code navigation: the code index
 
-`matcha where` is the deterministic path to code. The index parses the
-project with tree-sitter (10 languages + markdown) into semantic chunks —
-functions, types, methods, markdown sections — each carrying its signature
-and doc comment. A query merges vector hits with exact-name hits (RRF) and
-returns `file:line`, so an agent jumps straight to the definition.
+`matcha where` is the deterministic path to code. The index parses code with
+tree-sitter (10 languages) and Markdown with a pure-Rust heading walker into
+semantic chunks — functions, types, methods, markdown sections — each
+carrying its signature and doc comment. A query merges vector hits with
+exact-name hits (RRF) and returns `file:line`, so an agent jumps straight to
+the definition.
 
 It's the replacement for grep-for-strings: instead of reading back partial
 matches and reasoning over them, an agent looks up the symbol it needs and

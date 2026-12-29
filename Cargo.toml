@@ -62,7 +62,6 @@ tree-sitter-zig = "1.1.2"
 tree-sitter-swift = "0.7.4"
 tree-sitter-sequel = "0.3.13"
 tree-sitter-jinja = "0.13.1"
-tree-sitter-markdown-updated = "0.1.0"
 sha2 = "0.11.2"
 uuid = { version = "1.29.3", features = ["v7", "rng"] }
 toml = "1.2.3"
